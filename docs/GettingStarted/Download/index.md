@@ -5,7 +5,7 @@ the repository are distributed on request. Fill in the form below and the downlo
 
 | File | Content | Needed for |
 |:--|:--|:--|
-| `V2X_E2E_Simulator_3_1_2.unitypackage` | Scene `V2X_E2E_Simulator_v3.1.1.unity` (the file name is unchanged in 3.1.2), Kashiwa 3D map, models and textures | [Setup Unity Project](../SetupUnityProject/index.md) |
+| `V2X_E2E_Simulator_3_1_2.unitypackage` | Scene `V2X_E2E_Simulator_v3.1.1.unity` (the file name is unchanged in 3.1.2), Kashiwa 3D map, models and textures. Also the package for v3.2.0, which changes scripts only. | [Setup Unity Project](../SetupUnityProject/index.md) |
 | `simulator_maps_v3.1.1.zip` | Kashiwa point-cloud map (`pointcloud_map.pcd`) and Lanelet2 map (`lanelet2_map.osm`) | Autoware, the [web viewer](../../Tools/WebViewer/index.md) |
 | `bus_vehicle_description_v3.1.1.zip` | Bus vehicle parameters for Autoware | [Steps to launch Autoware](../QuickStartDemo/index.md#steps-to-lunch-autoware) |
 | `bus_sensor_kit_v3.1.1.zip` | Bus sensor kit for Autoware | [Steps to launch Autoware](../QuickStartDemo/index.md#steps-to-lunch-autoware) |

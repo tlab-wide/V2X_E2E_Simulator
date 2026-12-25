@@ -294,12 +294,12 @@ array:
 - **Groups that never change.** A group that the lighting sequence sets only once per cycle (for example a pedestrian group) never changes; it is published with an UNKNOWN remaining time and `count_down_stop_flag = ON`.
 - **Scene overrides.** The Kashiwa scene overrides the lighting sequences and light groups of がん研, 科警研, 若柴 and 駅前 on top of the environment prefab, and 科警研's GameObject carries a second, disabled `TrafficIntersection`. The publisher uses the enabled component, and the approach-to-group table above matches the scene. If you change the light groups in the scene, update the publisher's signal groups too; a group that is never lit is logged once as a warning and not published.
 - **Lighting sequence of 東大前.** In `Todaimae` (not overridden by the scene) one step sets group 0 twice (`g0=R g0=G g2=R`). Group 1 (東大前 方路3) therefore goes red → yellow without ever turning green. The DM output faithfully reports what the scene shows.
-- **Timestamp epoch.** The epoch is JST-based, consistent with object info (see [timestamp note](../index.md#timestamp-de_timestampits)).
+- **Timestamp epoch.** Since v3.2.0 the epoch is 2004‑01‑01 00:00 UTC, as in the spec and consistent with object info. Up to v3.1.2 it was JST-based, 9 hours ahead (see [timestamp note](../index.md#timestamp-de_timestampits)).
 
 ## Relation to the other signal topics
 
 | Topic | Type | Content |
 |:--|:--|:--|
 | `/signal_info` | `dm_signal_info_msgs/SignalInfoArray` | **This page.** CooL4 format, all intersections, with remaining time. |
-| `/v2x/traffic_signals`, `/v2x/rsuN/traffic_signals` (not in the v3.1.2 scene) | `v2x_msgs/V2XSignals` | Autoware `TrafficSignalArray` wrapped with the RSU station ID. Lanelet2 regulatory-element IDs, no remaining time. Published by `CustomV2I` + `CustomV2IPublisher` on active RSU objects. |
+| `/v2x/traffic_signals`, `/v2x/rsuN/traffic_signals` (not in the v3.1.2 scene, which v3.2.0 also uses) | `v2x_msgs/V2XSignals` | Autoware `TrafficSignalArray` wrapped with the RSU station ID. Lanelet2 regulatory-element IDs, no remaining time. Published by `CustomV2I` + `CustomV2IPublisher` on active RSU objects. |
 | `/v2x/traffic_signals_Awsim` | `autoware_perception_msgs/TrafficLightGroupArray` | Original AWSIM `V2I` output (lights within 150 m of the ego). Disabled in the Kashiwa scene. |

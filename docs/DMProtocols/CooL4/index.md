@@ -41,12 +41,14 @@ The spec fixes a small set of units (§3.2, §5). The simulator converts from Un
 
 ### Timestamp (`DE_TimestampIts`)
 
-`TimestampIts.value` is the number of milliseconds since 2004‑01‑01 00:00. The spec counts from **UTC**. The simulator subtracts `1072882800000` from the current Unix time in milliseconds, which is 2004‑01‑01 00:00 **JST**. As a result, simulator timestamps run 9 hours (32 400 000 ms) ahead of a strict UTC reading.
+`TimestampIts.value` is the number of milliseconds since 2004‑01‑01 00:00:00 **UTC**, as in the spec. The simulator subtracts `1072915200000` (that moment as Unix time in milliseconds) from the current UTC Unix time in milliseconds. Leap seconds are not counted.
 
 All DM publishers in the simulator (object info and signal info) use the same helper, `ObjectInfo.GetITSTimeInMilliseconds()`, so timestamps are consistent with each other.
 
-!!! warning "Converting to UTC"
-    To recover UTC Unix time from a simulator timestamp, add `1072882800000`, not `1072915200000`. If the DM side assumes the spec's UTC epoch, account for the 9 h offset.
+To get Unix time in milliseconds from a simulator timestamp, add `1072915200000`.
+
+!!! warning "Changed in v3.2.0"
+    Up to v3.1.2 the simulator counted from 2004‑01‑01 00:00 **JST** (it subtracted `1072882800000`), so its timestamps were 9 hours (32 400 000 ms) larger than the spec's. If your receiver subtracts 9 hours to correct this, remove that correction when you move to v3.2.0.
 
 ### Unknown values and optional fields
 

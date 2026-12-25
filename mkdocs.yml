@@ -76,6 +76,7 @@ nav:
     - Quick Start Demo: GettingStarted/QuickStartDemo/index.md
     - Setup Unity Project: GettingStarted/SetupUnityProject/index.md
     - Load PCD in Unity: LoadPCD/index.md
+    - Release Notes: GettingStarted/ReleaseNotes/index.md
 
   - Introduction:
     - Autoware, Awsim and Our project : Introduction/AutowareAwsimAndV2X/index.md

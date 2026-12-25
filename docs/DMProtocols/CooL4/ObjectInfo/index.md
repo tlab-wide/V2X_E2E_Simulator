@@ -32,8 +32,10 @@ An object seen by several sensors is sent **once**, with every sensor that saw i
 |:--|:--|:--|
 | `id.value` | 物標 ID [required] | Same as `information_source_list[0]` (see [Object ID layout](#object-id-layout)) |
 | `time.value` | 情報取得時刻 [required] | Last update time of the sensor of `information_source_list[0]`, as `DE_TimestampIts` ([epoch note](../index.md#timestamp-de_timestampits)) |
-| `object_class[0].id.value` | 物標種別 | `1` VEHICLE if the object is an `NPCVehicle`, else `2` PERSON (pedestrians and cyclists) |
+| `object_class[0].id.value` | 物標種別 | `1` four-wheeled vehicle, `4` light vehicle (cyclists), `5` person (pedestrians). See [object class](#object-class). |
 | `object_class[0].confidence.value` | 分類信頼度 | `101` |
+| `object_class[0].subclass_type.value` | 分類毎の種別情報 | Vehicles: `1` passenger car, `2` bus, `3` small truck. Cyclists: `1` bicycle. Pedestrians: `1` pedestrian. |
+| `object_class[0].subclass_confidence.value` | 分類信頼度 | `100` |
 | `existency.value` | 存在信頼度 | Ground truth: `101` (certain). Noisy: `0.8 × 101` with the probability noise applied. |
 | `object_location.geodetic_srid.value` | 空間参照系 | `4326` (WGS84) |
 | `object_location.latitude.value` | 緯度 | 1e-7 deg, see [coordinates](#coordinates) |
@@ -46,6 +48,29 @@ An object seen by several sensors is sent **once**, with every sensor that saw i
 | `information_source_list[]` | 情報源のリスト [required] | One object ID per sensor that saw the object, sorted by RSU ID, then sensor ID |
 
 Noise (position, rotation, size, existence probability) uses the profiles named in the component, defined in the [Noise Setting](../../../Components/PseudoSensors/NoiseSetting/index.md). The ground-truth message skips noise.
+
+### Object class
+
+The class has two levels, as in `DF_ObjectClass` of the CooL4 API specification: `id` is the first level and `subclass_type` is the type within that class. The simulator publishes these combinations:
+
+| Object in the simulator | `id` | `subclass_type` |
+|:--|:--|:--|
+| Passenger car (car, van, taxi, hatchback and any other NPC vehicle) | `1` 四輪車 | `1` 乗用車 |
+| Bus (object name contains `Bus`) | `1` 四輪車 | `2` バス |
+| Truck (object name contains `Truck`) | `1` 四輪車 | `3` 小型トラック |
+| Cyclist (object name contains `cycl` or `bike`, for example `cyclist_New`) | `4` 軽車両 | `1` 自転車 |
+| Pedestrian (everything else) | `5` 人 | `1` 歩行者 |
+
+All first-level values of the specification: `0` unknown, `1` four-wheeled vehicle, `2` train, `3` motorcycle, `4` light vehicle, `5` person, `6` animal, `7` non-fixed object, `8` fixed object.
+
+The objects are told apart by the name of their GameObject, so keep these words in the name of a prefab you add. The constants in `ClassId.msg` (`VEHICLE=1`, `PERSON=2` …) are from an older draft; use the values above.
+
+!!! warning "Changed in v3.2.0"
+    Up to v3.1.2 pedestrians and cyclists were both published with `id` = `2`, and `subclass_type` was always `0`.
+
+### Objects that leave the scene
+
+An object is published only while a sensor sees it. A pedestrian or cyclist that reaches the end of its path is removed from every sensor at once and is no longer published. (Up to v3.1.2 such an object could stay in the message at its last position, because pooled pedestrians are deactivated and not destroyed.)
 
 ### Coordinates
 

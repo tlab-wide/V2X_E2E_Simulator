@@ -256,8 +256,8 @@ These objects are detected by the **Bus pseudo sensor**, which consists of a **4
 
 ### **2. Autoware-Compatible Topics**
 
-!!! warning "Not published in v3.1.2"
-    The v3.1.2 scene does not publish these topics: their publishers were removed by mistake together with the old object-info setup. They will be back in the next version. Use v3.1.1 if you need them.
+!!! warning "Not published in v3.1.2 and v3.2.0"
+    The v3.1.2 scene, which v3.2.0 also uses, does not publish these topics: their publishers were removed by mistake together with the old object-info setup. They will be back with the next scene. Use v3.1.1 if you need them.
 
 These topics are **used as direct inputs to Autoware** for testing.
 The message type **`PredictedObjects`** comes from `autoware_auto_perception_msgs.msg`, which is a default message type of **Autoware** and **AWSIM**.
@@ -319,8 +319,8 @@ See [DM Protocols → CooL4 → Topic List](../../DMProtocols/CooL4/Topics/index
 
 ### **5. V2X Traffic Signal Information for Autoware**
 
-!!! warning "Not published in v3.1.2"
-    The v3.1.2 scene does not publish these topics: their publishers were removed by mistake together with the old object-info setup. They will be back in the next version. Use v3.1.1 if you need them.
+!!! warning "Not published in v3.1.2 and v3.2.0"
+    The v3.1.2 scene, which v3.2.0 also uses, does not publish these topics: their publishers were removed by mistake together with the old object-info setup. They will be back with the next scene. Use v3.1.1 if you need them.
 
 - **Published Topic:**  
   - `/v2x/traffic_signals` 

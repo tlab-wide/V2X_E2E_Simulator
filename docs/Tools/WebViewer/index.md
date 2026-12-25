@@ -87,7 +87,7 @@ Tick a topic to draw it on the map. Click its name to see its type, publishers, 
 | Autoware objects | `PredictedObjects`, `DetectedObjects`, `TrackedObjects` | Map frame (`map`, `obj`) converted to lat/lon. Ego-relative frames such as `bus` are placed with the ego pose. |
 | Ego vehicle | `/awsim/ground_truth/vehicle/pose` and other `PoseStamped` / `Odometry` topics in the map frame | Cyan box |
 
-Each topic has its own colour (the swatch in the list). Layers of topics that are not live are dimmed. Click any object or signal to open the inspector. It shows the decoded fields: for example the object ID split into RSU / sensor / object number, the CooL4 light colour and the full remaining-time schedule.
+Each topic has its own colour (the swatch in the list). Layers of topics that are not live are dimmed. Click any object or signal to open the inspector. It shows the decoded fields: for example the object ID split into RSU / sensor / object number, the object class and subclass, the CooL4 light colour and the full remaining-time schedule.
 
 ![Intersection 科警研 zoomed in: signal heads with remaining seconds, RSU sensors with coverage, DM and Autoware objects](intersection.png)
 
