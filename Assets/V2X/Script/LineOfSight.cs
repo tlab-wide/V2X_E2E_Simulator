@@ -583,6 +583,16 @@ public class LineOfSight : MonoBehaviour
     }
 
 
+    // True for a cyclist. Cyclists have no component of their own, so they are told from pedestrians by the
+    // object name (prefab "cyclist_New"), in the same way as GetTypeOfObject tells the vehicle types.
+    public bool IsCyclist()
+    {
+        string objectName = gameObject.name;
+        return objectName.IndexOf("cycl", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               objectName.IndexOf("bike", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+
     public byte GetTypeOfObject()
     {
         string carName = gameObject.name;

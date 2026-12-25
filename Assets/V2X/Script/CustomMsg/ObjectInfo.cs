@@ -398,12 +398,7 @@ public class ObjectInfo : MonoBehaviour
         // Debug.Log($"object info size : {objectInfo.Information_source_list.Length} , value is {objectInfo.Id.Value}");
 
 
-        //based on msg document
-        // public const byte UNKNOWN = 0;
-        // public const byte VEHICLE = 1;
-        // public const byte PERSON = 2;
-        // public const byte ANIMAL = 3;
-        // public const byte OTHER = 4;
+        // Class and subclass values: CooL4 API spec, DF_ObjectClass (see the constants at the end of this file).
 
         if (npcVehicle != null)
         {
@@ -418,8 +413,10 @@ public class ObjectInfo : MonoBehaviour
 
 
             ObjectClass objectClassTarget = new ObjectClass();
-            objectClassTarget.Id.Value = 1;
+            objectClassTarget.Id.Value = ClassVehicle;
             objectClassTarget.Confidence.Value = 101;
+            objectClassTarget.Subclass_type.Value = VehicleSubclass(lineOfSight.GetTypeOfObject());
+            objectClassTarget.Subclass_confidence.Value = 100;
 
 
             objectInfo.Object_class[0] = objectClassTarget;
@@ -430,9 +427,12 @@ public class ObjectInfo : MonoBehaviour
         }
         else
         {
+            // Not a vehicle: a cyclist (light vehicle) or a pedestrian (person).
             ObjectClass objectClassTarget = new ObjectClass();
-            objectClassTarget.Id.Value = 2;
+            objectClassTarget.Id.Value = lineOfSight.IsCyclist() ? ClassLightVehicle : ClassPerson;
             objectClassTarget.Confidence.Value = 101;
+            objectClassTarget.Subclass_type.Value = 1;     // bicycle (light vehicle) / pedestrian (person)
+            objectClassTarget.Subclass_confidence.Value = 100;
 
 
             objectInfo.Object_class[0] = objectClassTarget;
@@ -536,6 +536,21 @@ public class ObjectInfo : MonoBehaviour
     public float CalculateAngleFromNorth(float target)
     {
         return (target + 90) % 360;
+    }
+
+
+    // Object class (DF_ObjectClass, first level): 0 unknown, 1 four-wheeled vehicle, 2 train, 3 motorcycle,
+    // 4 light vehicle (bicycle ...), 5 person, 6 animal, 7 non-fixed object, 8 fixed object.
+    private const byte ClassVehicle = 1;
+    private const byte ClassLightVehicle = 4;
+    private const byte ClassPerson = 5;
+
+    // Vehicle subclass (DE_VehicleSubclassType): 1 passenger car, 2 bus, 3 small truck.
+    private static byte VehicleSubclass(byte autowareLabel)
+    {
+        if (autowareLabel == autoware_auto_perception_msgs.msg.ObjectClassification.BUS) return 2;
+        if (autowareLabel == autoware_auto_perception_msgs.msg.ObjectClassification.TRUCK) return 3;
+        return 1;
     }
 
 
