@@ -8,7 +8,7 @@ public class ConstraintPedestrianTrafficLight : MonoBehaviour,IConstraintWayPoin
     public bool CheckState()
     {
         //       Debug.Log("checked");
-        if (trafficLight is null || !trafficLight.gameObject.activeSelf || !trafficLight.gameObject.activeInHierarchy)
+        if (trafficLight == null || !trafficLight.gameObject.activeSelf || !trafficLight.gameObject.activeInHierarchy)
         {
             return true;
         }

@@ -29,6 +29,7 @@ public class LineOfSight : MonoBehaviour
     private List<MockDetectionSensor> observableSensor = new List<MockDetectionSensor>();
     private Dictionary<MockDetectionSensor, int> observableSensorWitCount = new Dictionary<MockDetectionSensor, int>();
     private UUID uuid;
+    private bool isCyclist;
 
     // The sensor lists of the scenario that this object is checked against (set when the check starts).
     private List<MockDetectionSensor>[] checkedSensors = new List<MockDetectionSensor>[0];
@@ -87,6 +88,14 @@ public class LineOfSight : MonoBehaviour
     public UUID GetUUID()
     {
         return uuid;
+    }
+
+    // A pooled object that is spawned again is a new object for the receivers: give it a new UUID, and so a new
+    // DM object number, instead of the one of the pedestrian or cyclist that used this GameObject before.
+    public void ResetIdentity()
+    {
+        uuid = new UUID();
+        GenerateRandomBytes(uuid.Uuid);
     }
 
 
@@ -605,10 +614,16 @@ public class LineOfSight : MonoBehaviour
     }
 
 
-    // True for a cyclist. Cyclists have no component of their own, so they are told from pedestrians by the
-    // object name (prefab "cyclist_New"), in the same way as GetTypeOfObject tells the vehicle types.
+    // True for a cyclist. The spawners mark the clones of their cyclist prefabs; an object placed in the scene by
+    // hand is told from a pedestrian by its name (prefab "cyclist_New"), as GetTypeOfObject does for vehicles.
+    public void SetCyclist(bool value)
+    {
+        isCyclist = value;
+    }
+
     public bool IsCyclist()
     {
+        if (isCyclist) return true;
         string objectName = gameObject.name;
         return objectName.IndexOf("cycl", StringComparison.OrdinalIgnoreCase) >= 0 ||
                objectName.IndexOf("bike", StringComparison.OrdinalIgnoreCase) >= 0;

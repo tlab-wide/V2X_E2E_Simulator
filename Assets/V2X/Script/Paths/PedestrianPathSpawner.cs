@@ -177,7 +177,11 @@ namespace V2X.Paths
                 clone.name = template.name + "_clone";
                 _pooled.Add(clone);
                 if (cyclistPrefabsForBoth != null && cyclistPrefabsForBoth.Contains(template))
+                {
                     _pooledCyclists.Add(clone);
+                    var lineOfSight = clone.GetComponent<LineOfSight>();
+                    if (lineOfSight != null) lineOfSight.SetCyclist(true);
+                }
                 return clone;
             }
 

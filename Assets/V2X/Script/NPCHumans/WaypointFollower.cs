@@ -87,6 +87,11 @@ public class WaypointFollower : MonoBehaviour, ISpeed
     private int moveSpeedHash;
     private int rotateSpeedHash;
 
+    // Set by the pooling spawners: at the end of the path the object is deactivated and reused. An object that
+    // no spawner reuses (placed by hand, or made by SpawnerOnWaypoint) is destroyed instead, so it does not stay
+    // in the scene as an inactive object for ever.
+    private bool returnToPool;
+
     void Reset()
     {
         // Sane defaults if user just adds the component
@@ -415,10 +420,10 @@ public class WaypointFollower : MonoBehaviour, ISpeed
 
         if (waypointSystem == null || waypointSystem.GetPointsCount() == 0) return false;
 
-        // End of path on non-looping route -> return to pool (deactivate)
+        // End of path on non-looping route -> return to pool (deactivate), or destroy if not pooled
         if (!loop && waypointSystem.EndPathCheck(currentWaypointIndex))
         {
-            DeactivateForPooling();
+            Despawn();
             return false; // END
         }
 
@@ -460,8 +465,15 @@ public class WaypointFollower : MonoBehaviour, ISpeed
             transform.SetPositionAndRotation(firstWaypoint.position, firstWaypoint.rotation);
 
         if (rb == null) rb = GetComponent<Rigidbody>();
+        rb.constraints = initialConstraints;      // was FreezeAll since the object went back to the pool
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+
+        // Start as a new object: nothing left from the previous run of this pooled GameObject.
+        blockedAhead = false;
+        returnToPool = true;
+        var lineOfSight = GetComponent<LineOfSight>();
+        if (lineOfSight != null) lineOfSight.ResetIdentity();
     }
 
     public WaypointSystem GetWaypointSystem() => waypointSystem;
@@ -469,7 +481,16 @@ public class WaypointFollower : MonoBehaviour, ISpeed
     private void CheckDie()
     {
         if (transform.position.y < -200f)
+            Despawn();
+    }
+
+    /// <summary>Removes this follower from the simulation: back to the pool if a spawner reuses it, else destroyed.</summary>
+    public void Despawn()
+    {
+        if (returnToPool)
             DeactivateForPooling();
+        else
+            Destroy(gameObject);
     }
 
     /// <summary>Cleanly disables this follower so the spawner can reuse it from the pool.</summary>

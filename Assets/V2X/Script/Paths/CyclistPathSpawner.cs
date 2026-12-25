@@ -165,6 +165,8 @@ namespace V2X.Paths
                 clone.gameObject.SetActive(false);
                 clone.name = template.name + "_clone";
                 _pooled.Add(clone);
+                var lineOfSight = clone.GetComponent<LineOfSight>();
+                if (lineOfSight != null) lineOfSight.SetCyclist(true);
                 return clone;
             }
 

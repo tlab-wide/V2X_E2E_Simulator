@@ -304,6 +304,8 @@ namespace V2X.Paths
                 clone.name = template.name + "_clone";
                 _pooled.Add(clone);
                 _pooledIsCyclist[clone] = cyclistPrefabs.Contains(template);
+                var lineOfSight = clone.GetComponent<LineOfSight>();
+                if (lineOfSight != null) lineOfSight.SetCyclist(_pooledIsCyclist[clone]);
                 return clone;
             }
 
