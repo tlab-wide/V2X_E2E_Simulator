@@ -30,6 +30,9 @@ public class LineOfSight : MonoBehaviour
     private Dictionary<MockDetectionSensor, int> observableSensorWitCount = new Dictionary<MockDetectionSensor, int>();
     private UUID uuid;
 
+    // The sensor lists of the scenario that this object is checked against (set when the check starts).
+    private List<MockDetectionSensor>[] checkedSensors = new List<MockDetectionSensor>[0];
+
 
     public int MinimumNumberOfPointsVisible()
     {
@@ -106,6 +109,24 @@ public class LineOfSight : MonoBehaviour
     }
 
 
+    // A pooled pedestrian or cyclist is deactivated, not destroyed, when it reaches the end of its path. The
+    // line-of-sight check stops with it, so without this the sensors that saw it last would keep it in their
+    // lists and it would be published at its last position until the object is reused.
+    private void OnDisable()
+    {
+        observableSensor.Clear();
+        observableSensorWitCount.Clear();
+
+        foreach (List<MockDetectionSensor> sensors in checkedSensors)
+        {
+            if (sensors == null) continue;
+            foreach (MockDetectionSensor sensor in sensors)
+                if (sensor != null)
+                    sensor.removeObjectFromObserved(this.transform);
+        }
+    }
+
+
     public IEnumerator CheckLineOfSight(bool fastMode = false)
     {
         if (!fastMode)
@@ -116,6 +137,7 @@ public class LineOfSight : MonoBehaviour
         List<MockDetectionSensor> carCameras = currentScenario.getCameras();
         List<MockDetectionSensor> rsuSensors = currentScenario.getRSUsensors();
         List<MockDetectionSensor> rsuCameras = currentScenario.getRsuCameras();
+        checkedSensors = new[] { carLidars, carCameras, rsuSensors, rsuCameras };
 
 
         // Transform busLidar = BlindScenarioManager.Instance.getBusLidar();

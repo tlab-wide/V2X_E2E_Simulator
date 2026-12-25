@@ -204,7 +204,8 @@ public class MockDetectionSensor : DetectionSensor
 
         while (i < seenObjects.Count)
         {
-            if (seenObjects[i] == null)
+            // destroyed, or deactivated (a pooled pedestrian or cyclist that has despawned)
+            if (seenObjects[i] == null || !seenObjects[i].gameObject.activeInHierarchy)
             {
                 seenObjects.RemoveAt(i);
             }
