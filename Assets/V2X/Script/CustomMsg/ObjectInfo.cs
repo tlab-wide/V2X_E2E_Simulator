@@ -539,27 +539,19 @@ public class ObjectInfo : MonoBehaviour
     }
 
 
+    // ITS time starts at 2004-01-01 00:00:00 UTC, as Unix time in milliseconds.
+    // (Up to v3.1.2 the start was 2004-01-01 00:00 JST, so the published time was 9 hours too large.)
+    private const long ItsEpochUnixMillis = 1072915200000;
+
     public static ulong GetITSTimeInMilliseconds()
     {
         // Get the current Unix time in milliseconds
-        long unixTimeMillis = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-
-        // Debug.Log("time--");
-        // Debug.Log(unixTimeMillis);
-        unixTimeMillis = unixTimeMillis - 1072882800000;
-        // Debug.Log("time++");
-        // Debug.Log(unixTimeMillis);
-        return (ulong)unixTimeMillis;
+        return GetITSTimeInMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
     }
 
     public static ulong GetITSTimeInMilliseconds(long unixTimeMillis)
     {
-        // Debug.Log("time--");
-        // Debug.Log(unixTimeMillis);
-        unixTimeMillis = unixTimeMillis - 1072882800000;
-        // Debug.Log("time++");
-        // Debug.Log(unixTimeMillis);
-        return (ulong)unixTimeMillis;
+        return (ulong)(unixTimeMillis - ItsEpochUnixMillis);
     }
 
 
