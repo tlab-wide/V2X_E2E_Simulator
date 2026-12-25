@@ -33,7 +33,7 @@ An object seen by several sensors is sent **once**, with every sensor that saw i
 | `id.value` | 物標 ID [required] | Same as `information_source_list[0]` (see [Object ID layout](#object-id-layout)) |
 | `time.value` | 情報取得時刻 [required] | Last update time of the sensor of `information_source_list[0]`, as `DE_TimestampIts` ([epoch note](../index.md#timestamp-de_timestampits)) |
 | `object_class[0].id.value` | 物標種別 | `1` four-wheeled vehicle, `4` light vehicle (cyclists), `5` person (pedestrians). See [object class](#object-class). |
-| `object_class[0].confidence.value` | 分類信頼度 | `101` |
+| `object_class[0].confidence.value` | 分類信頼度 | `100` (100 %, the highest value of `DE_ClassConfidence`) |
 | `object_class[0].subclass_type.value` | 分類毎の種別情報 | Vehicles: `1` passenger car, `2` bus, `3` small truck. Cyclists: `1` bicycle. Pedestrians: `1` pedestrian. |
 | `object_class[0].subclass_confidence.value` | 分類信頼度 | `100` |
 | `existency.value` | 存在信頼度 | Ground truth: `101` (certain). Noisy: `0.8 × 101` with the probability noise applied. |
@@ -58,19 +58,21 @@ The class has two levels, as in `DF_ObjectClass` of the CooL4 API specification:
 | Passenger car (car, van, taxi, hatchback and any other NPC vehicle) | `1` 四輪車 | `1` 乗用車 |
 | Bus (object name contains `Bus`) | `1` 四輪車 | `2` バス |
 | Truck (object name contains `Truck`) | `1` 四輪車 | `3` 小型トラック |
-| Cyclist (object name contains `cycl` or `bike`, for example `cyclist_New`) | `4` 軽車両 | `1` 自転車 |
+| Cyclist (made from a cyclist prefab of a spawner, or object name contains `cycl` or `bike`, for example `cyclist_New`) | `4` 軽車両 | `1` 自転車 |
 | Pedestrian (everything else) | `5` 人 | `1` 歩行者 |
 
 All first-level values of the specification: `0` unknown, `1` four-wheeled vehicle, `2` train, `3` motorcycle, `4` light vehicle, `5` person, `6` animal, `7` non-fixed object, `8` fixed object.
 
-The objects are told apart by the name of their GameObject, so keep these words in the name of a prefab you add. The constants in `ClassId.msg` (`VEHICLE=1`, `PERSON=2` …) are from an older draft; use the values above.
+Vehicles are told apart by the name of their GameObject, so keep these words in the name of a prefab you add. A cyclist is recognised when it comes from the cyclist prefab list of a spawner, or by its name if it is placed in the scene by hand. The constants in `ClassId.msg` (`VEHICLE=1`, `PERSON=2` …) are from an older draft; use the values above.
 
-!!! warning "Changed in v3.2.0"
-    Up to v3.1.2 pedestrians and cyclists were both published with `id` = `2`, and `subclass_type` was always `0`.
+!!! warning "Changed in v3.2.0 and v3.2.1"
+    Up to v3.1.2 pedestrians and cyclists were both published with `id` = `2`, and `subclass_type` was always `0`. Up to v3.2.0 the class confidence was `101`, which is outside the range of `DE_ClassConfidence` (0–100); it is `100` from v3.2.1.
 
 ### Objects that leave the scene
 
 An object is published only while a sensor sees it. A pedestrian or cyclist that reaches the end of its path is removed from every sensor at once and is no longer published. (Up to v3.1.2 such an object could stay in the message at its last position, because pooled pedestrians are deactivated and not destroyed.)
+
+The pedestrian and cyclist spawners reuse their objects: an object that reaches the end of its path is deactivated and placed on a path again later. From v3.2.1 the reused object has a new object number, so a receiver does not see the earlier pedestrian jump back to the start of a path.
 
 ### Coordinates
 
@@ -108,7 +110,7 @@ The simulator plays roadside units, so it always uses **`10`**. It splits the 30
 
 - **RSU ID**: the `Rsu Id` field of the component the sensor belongs to, a hex string such as `0x12020002`. A combined publisher keeps each source's RSU ID.
 - **Sensor ID**: the `Sensor Id` of the `MockSensor` that saw the object.
-- **Object number**: a random number (1–65 535) drawn once per object (keyed by the object's UUID) from one table shared by all `ObjectInfo` components. So the same object has the same number on every topic and at every intersection, and a number is never given to two objects (the table starts over after 65 535 objects).
+- **Object number**: a random number (1–65 535) drawn once per object (keyed by the object's UUID) from one table shared by all `ObjectInfo` components. So the same object has the same number on every topic and at every intersection, and a number is never given to two objects (the table starts over after 65 535 objects). A pedestrian or cyclist that is spawned again after it reached the end of its path is a new object and gets a new number.
 
 `information_source_list` holds one such ID per sensor that saw the object, sorted by RSU ID and then sensor ID. `id` copies the first one. It changes only when the set of sensors that see the object changes so that a different sensor comes first.
 

@@ -1,5 +1,17 @@
 # Release Notes
 
+## v3.2.1
+
+Corrections to the object information and to the pedestrian and cyclist spawning. Only scripts changed; the scene and the Unity package are those of v3.1.2.
+
+| Change | Up to v3.2.0 | v3.2.1 | Details |
+|:--|:--|:--|:--|
+| Class confidence (`ClassConfidence confidence`) | `101`, outside the range of the spec (0–100) | `100`, the highest value | [Object class](../../DMProtocols/CooL4/ObjectInfo/index.md#object-class) |
+| Object ID of a pedestrian or cyclist that is spawned again | The ID of the pedestrian that used the same object before | A new ID for every spawn | [Objects that leave the scene](../../DMProtocols/CooL4/ObjectInfo/index.md#objects-that-leave-the-scene) |
+| Followers that no spawner reuses (placed by hand or made by `SpawnerOnWaypoint`) | Deactivated at the end of the path and kept in the scene for ever | Destroyed at the end of the path | |
+| `VehicleKiller` trigger | Did not remove an object whose collider is on a child | Removes it, and returns pooled objects to their spawner | |
+| Cyclists | Recognised by the object name only | Marked by the spawner that made them; the name is used for objects placed by hand | [Object class](../../DMProtocols/CooL4/ObjectInfo/index.md#object-class) |
+
 ## v3.2.0
 
 Changes to the CooL4 DM messages, requested by the users of the object and signal information. Only scripts changed: the scene and the Unity package are those of v3.1.2 (`V2X_E2E_Simulator_3_1_2.unitypackage`, see [Download](../Download/index.md)).
