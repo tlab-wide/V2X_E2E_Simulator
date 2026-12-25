@@ -8,10 +8,19 @@ import math
 from geo import box, yaw_from_quaternion, yaw_to_heading
 
 # CooL4 DM constants (CooL4 データ連携 PF API 仕様 §5)
-DM_CLASS = {0: 'unknown', 1: 'vehicle', 2: 'person', 3: 'animal', 4: 'other'}
+DM_CLASS = {0: 'unknown', 1: 'vehicle', 2: 'train', 3: 'motorcycle', 4: 'light vehicle', 5: 'person', 6: 'animal',
+            7: 'non-fixed object', 8: 'fixed object'}
+DM_SUBCLASS = {     # second-level type, per first-level class
+    1: {1: 'passenger car', 2: 'bus', 3: 'small truck', 4: 'large truck', 5: 'trailer', 6: 'special vehicle',
+        7: 'emergency vehicle', 8: 'agricultural vehicle', 9: 'vehicle group'},
+    2: {1: 'tram', 2: 'other train'},
+    3: {1: 'moped', 2: 'motorcycle', 3: 'motorcycle group'},
+    4: {1: 'bicycle', 2: 'rickshaw', 3: 'cart', 4: 'kick scooter', 5: 'light vehicle group'},
+    5: {1: 'pedestrian', 2: 'wheelchair', 3: 'mobility scooter', 4: 'stroller', 5: 'skater', 6: 'group of people'},
+}
 DM_MAIN_LIGHT = {0: 'unknown', 1: 'dark', 2: 'flashing red', 3: 'red', 5: 'green', 7: 'yellow', 9: 'flashing yellow'}
 DM_PED_MAIN_LIGHT = {**DM_MAIN_LIGHT, 7: 'flashing green'}
-ITS_EPOCH_UNIX_MS = 1072882800000   # epoch used by the simulator (2004-01-01 00:00 JST), see docs
+ITS_EPOCH_UNIX_MS = 1072915200000   # 2004-01-01 00:00 UTC (the simulator used 00:00 JST up to v3.1.2), see docs
 UNKNOWN_LAT, UNKNOWN_LON = 900000001, 1800000001
 
 # Autoware constants
@@ -101,11 +110,15 @@ class Decoders:
             length, width, height = size(o.size.length, 1.0), size(o.size.width, 1.0), size(o.size.height, 1.0)
 
             cls = o.object_class[0].id.value if len(o.object_class) else 0
+            sub = o.object_class[0].subclass_type.value if len(o.object_class) else 0
             oid = o.id.value
             speed = o.speed.value.value
             props = {
                 'kind': DM_CLASS.get(cls, str(cls)),
-                'label': DM_CLASS.get(cls, '?'),
+                'label': DM_SUBCLASS.get(cls, {}).get(sub) or DM_CLASS.get(cls, '?'),
+                'class_id': cls,
+                'subclass': DM_SUBCLASS.get(cls, {}).get(sub, 'unknown') if sub else 'unknown',
+                'subclass_type': sub,
                 'object_id': _hex(oid, 16),
                 'id_type': {0: 'roadside unit', 1: 'pseudonym (self)', 2: 'recognised by RSU', 3: 'recognised by vehicle'}[oid >> 62],
                 'rsu_id': _hex(oid & 0xFFFFFFFF, 8),

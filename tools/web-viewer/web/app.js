@@ -208,7 +208,7 @@ function inspectFeature(topic, props) {
     if (typeof v === 'string' && /^[\[{]/.test(v)) { try { p[k] = JSON.parse(v); continue; } catch (e) { /* keep string */ } }
     p[k] = v;
   }
-  if (p.its_time_ms) p['time (JST epoch → local)'] = new Date(p.its_time_ms + 1072882800000).toLocaleTimeString();
+  if (p.its_time_ms) p['time (local)'] = new Date(p.its_time_ms + 1072915200000).toLocaleTimeString();
   delete p.label;
   showInspector(p.intersection ? `${p.intersection} 方路${p.approach}` : (p.kind || 'feature'),
                 `<h4>${escapeHtml(topic)}</h4>` + table(p));
