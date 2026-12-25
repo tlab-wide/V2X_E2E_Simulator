@@ -414,9 +414,9 @@ public class ObjectInfo : MonoBehaviour
 
             ObjectClass objectClassTarget = new ObjectClass();
             objectClassTarget.Id.Value = ClassVehicle;
-            objectClassTarget.Confidence.Value = 101;
+            objectClassTarget.Confidence.Value = ClassConfidenceMax;
             objectClassTarget.Subclass_type.Value = VehicleSubclass(lineOfSight.GetTypeOfObject());
-            objectClassTarget.Subclass_confidence.Value = 100;
+            objectClassTarget.Subclass_confidence.Value = ClassConfidenceMax;
 
 
             objectInfo.Object_class[0] = objectClassTarget;
@@ -430,9 +430,9 @@ public class ObjectInfo : MonoBehaviour
             // Not a vehicle: a cyclist (light vehicle) or a pedestrian (person).
             ObjectClass objectClassTarget = new ObjectClass();
             objectClassTarget.Id.Value = lineOfSight.IsCyclist() ? ClassLightVehicle : ClassPerson;
-            objectClassTarget.Confidence.Value = 101;
+            objectClassTarget.Confidence.Value = ClassConfidenceMax;
             objectClassTarget.Subclass_type.Value = 1;     // bicycle (light vehicle) / pedestrian (person)
-            objectClassTarget.Subclass_confidence.Value = 100;
+            objectClassTarget.Subclass_confidence.Value = ClassConfidenceMax;
 
 
             objectInfo.Object_class[0] = objectClassTarget;
@@ -544,6 +544,9 @@ public class ObjectInfo : MonoBehaviour
     private const byte ClassVehicle = 1;
     private const byte ClassLightVehicle = 4;
     private const byte ClassPerson = 5;
+
+    // Class confidence (DE_ClassConfidence) is a percentage: 0 unknown, 1 ... 100. The simulator knows the class.
+    private const byte ClassConfidenceMax = 100;
 
     // Vehicle subclass (DE_VehicleSubclassType): 1 passenger car, 2 bus, 3 small truck.
     private static byte VehicleSubclass(byte autowareLabel)
